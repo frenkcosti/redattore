@@ -1,0 +1,9 @@
+{
+  "name": "redattore-local",
+  "version": "0.1.0",
+  "description": "Local marketplace for the redattore article plugin",
+  "owner": { "name": "Francesco Costi" },
+  "plugins": [
+    { "name": "redattore", "version": "0.1.0", "source": "./redattore" }
+  ]
+}
