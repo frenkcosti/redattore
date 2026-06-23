@@ -52,9 +52,40 @@ Handle per the detected `mode`:
 3. **SHOW the drafted config to the user** and ask for ONE confirm-or-edit: `Draft config below — confirm to save as ./.redattore.md, or tell me what to change. (confirm / edits)`. WAIT for the reply.
 4. Apply any requested edits, then `Write` the config to `./.redattore.md` (the PreToolUse guard explicitly allows `*.redattore.md`). Set `config_path` to that path, set `mode = config`, and continue in **config mode** to Phase 4.
 
-### url mode  — STUB (wired in a later task)
-> TODO: URL mode wired in Task 5.2 (site-profile fetch + cache under `~/.claude/redattore/<domain>/`).
-- Print exactly: `URL mode not yet wired` and **STOP**. Do not attempt to fetch or profile the site, and do not build a site-profile here.
+### url mode (live-site profile, cached per domain)
+1. `profile_path` = `~/.claude/redattore/profiles/<domain>.md` (`<domain>` from Phase 2 — host only).
+2. **Cache check** (Bash test on `profile_path`):
+   - **exists** → `Read` it. This profile IS the live config for the run.
+   - **missing** → invoke the **`site-profile`** skill with the **Skill tool**, passing `url_token` (the full URL). The skill fetches/analyses the live site and writes the profile to `profile_path`. After the skill returns, `Read` `profile_path` to load it as the config.
+     - If the skill reported a HARD FAILURE (site could not be profiled — empty/JS-only/errored and no identity recovered) and no profile file was written, surface that exact failure to the user and **STOP**. Do not fabricate a config.
+3. Set `config_path = profile_path` (the profile is in `.redattore.md` section layout, so every downstream agent consumes it unchanged). Continue to the **url-mode confirmation gate** below.
+
+#### url-mode confirmation gate (site understanding + topic — ONE confirm)
+From the loaded profile, echo a **4-line summary of the site** + **3 topic candidates**, then get ONE confirmation. This single confirm covers BOTH site-understanding and the topic, so it **doubles as the universal topic gate (Phase 7)** — in url mode you do NOT also run Phase 7 separately.
+
+1. Read the profile's `## Identity & Voice`, `## Audience`, `## SEO & Local`, and the top of `## Topics`.
+2. Echo exactly this shape (4 lines describing the site, then 3 topic candidates, then one prompt):
+   ```
+   Site: <niche / what it sells — from profile, NOT the domain name>
+   Audience: <primary reader + knowledge level>
+   Voice: <tone / register>
+   Domain: <domain> · <locality/region if known>
+   Topic candidates:
+     1. <topic 1 from ## Topics>
+     2. <topic 2 from ## Topics>
+     3. <topic 3 from ## Topics>
+   Write which? (1 / 2 / 3 / other topic) — or correct the site understanding
+   ```
+3. **WAIT** for the reply.
+   - `1` / `2` / `3` → set `topic_text` to that candidate; this is the confirmed topic.
+   - a different topic → set `topic_text` to it.
+   - a correction to the site understanding → note it, re-echo the summary, and wait again (loop until confirmed).
+4. **Inside-a-repo offer (owner conversion):** if the cwd is inside a git repo (`git rev-parse --show-toplevel` succeeds), after the topic is confirmed offer ONE confirm to persist the site as config mode for next time:
+   ```
+   You're in a git repo — write this site profile as ./.redattore.md so future runs use config mode? (y / n)
+   ```
+   WAIT. On `y`, `Write` the loaded profile content to `<repo root>/.redattore.md` (the guard allows `*.redattore.md`). The current run still proceeds in url mode. On `n` (or outside a repo), the profile stays under `~/.claude/redattore/` only.
+5. Mark the topic-confirmation gate as already satisfied (skip Phase 7), then continue to Phase 4. `mode` stays `url`; `config_path` = `profile_path`.
 
 ### topic mode (in-memory config)
 - Do NOT write any file. Construct an **in-memory config** described in plain text:
@@ -85,8 +116,8 @@ Hold the result as `languages` (a comma-separated, primary-first list — usuall
 1. `run_id` = output of `date +%Y%m%d-%H%M%S` (run it with Bash). This is a TIMESTAMP, **not** a slug.
 2. Determine `output_dir`:
    - config / fresh-repo modes → `drafts/` (relative to cwd / repo root).
+   - url mode → `~/.claude/redattore/<domain>/drafts/`.
    - topic mode → `~/.claude/redattore/adhoc/drafts/`.
-   - (url mode already stopped in Phase 3.)
    Ensure the directory exists (`mkdir -p` via Bash — `drafts/` and `~/.claude/redattore/...` are both allowed by the guard).
 3. `work_file` = `drafts/<run_id>.work.md` (use the resolved `output_dir`'s `drafts` location; for topic mode `~/.claude/redattore/adhoc/drafts/<run_id>.work.md`).
 4. `risk_tier` = config `## Fact-check & Compliance → risk_level` (default `medium` if absent; topic mode = `medium`).
@@ -129,7 +160,9 @@ The agent appends `## research` to the work file (choosing/extracting the topic,
 
 ---
 
-## Phase 7 — Universal topic-confirmation gate (ALL modes — WAIT)
+## Phase 7 — Universal topic-confirmation gate (WAIT)
+
+> **url mode exception:** the url-mode confirmation gate (Phase 3) already obtained ONE confirmation covering both site-understanding and topic — it doubles as this gate. In url mode, SKIP Phase 7 (the topic is already confirmed) and go straight to Phase 8. All other modes run this gate.
 
 After brief proposes/extracts the topic, echo **exactly ONE line**:
 
