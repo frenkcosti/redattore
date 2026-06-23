@@ -241,6 +241,20 @@ A human-readable article file. Structure:
 
 The `## ⚠️ For human review` block is ALWAYS present (even if all lists are "none"). It must come first, before any article content.
 
+If multiple languages are ever produced, do NOT stack multiple `# H1` titles in `<run_id>.md` — the human-readable file keeps the primary language inline; any translations go in separate `<run_id>.<lang>.md` files (e.g. `<run_id>.en.md`).
+
+### Always write: `<run_id>.gate.md`
+
+The clean file the orchestrator's deterministic gate runs on. It is the **PRIMARY-language article ONLY** — i.e. the `# <Title>` H1, the article body with its `## ` sections, and the `## FAQ` / `## Domande frequenti` (with its `### ` Q/A) and the standalone `**term**:` definition lines — with **NO `## ⚠️ For human review` block** and **NO translations** (primary language only). Structure:
+
+```markdown
+# <tuned title — PRIMARY language>
+
+<final body — PRIMARY language: ## sections, the standalone **term**: definition lines, and the ## FAQ with its ### Q/A>
+```
+
+`<run_id>.gate.md` is the clean file the orchestrator's deterministic gate runs on; it must contain exactly one `# ` H1 (the title), ≥3 `## ` sections, the `## FAQ`, and the definition lines — nothing else (no review block, no other languages).
+
 ### Then write ONE paste-ready artifact, chosen by `## Output → Format`:
 
 **`js-array-object`** → `<slug>.articles-object.js`
@@ -304,6 +318,7 @@ Use the **Edit tool** (append-only — never Write, never touch existing section
 
 **files written:**
 - <output_dir>/<run_id>.md
+- <output_dir>/<run_id>.gate.md
 - <output_dir>/<slug>.<artifact extension>
 
 **flags:**
@@ -314,7 +329,7 @@ Use the **Edit tool** (append-only — never Write, never touch existing section
 
 ## Stop condition
 
-After appending `## package` to the work file, **stop**. Do not invoke any further agent, do not modify any prior section (`## brief`, `## research`, `## draft`, `## verify`), and do not generate additional output. The deterministic gate on `<run_id>.md` is run by the orchestrator afterward — you do not run it.
+After appending `## package` to the work file, **stop**. Do not invoke any further agent, do not modify any prior section (`## brief`, `## research`, `## draft`, `## verify`), and do not generate additional output. The deterministic gate on `<run_id>.gate.md` is run by the orchestrator afterward — you do not run it.
 
 ---
 

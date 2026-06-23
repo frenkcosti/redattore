@@ -82,11 +82,15 @@ Bake the following into the article body as you write it — do not treat these 
 
 1. **Direct-answer lead per `##` section:** the first sentence of every `##` section must be a standalone, direct answer to the implicit question that section heading poses. A reader or AI agent extracting that paragraph alone should get a complete, citable answer.
 
-2. **Key-term definitions:** define at least **3** key domain terms as lines in this format:
+2. **Key-term definitions:** define at least **3** key domain terms as **standalone lines that begin at the start of the line** with `**term**: <definition>` — a short "key terms" / definitions block — in addition to using the terms naturally in prose. The line-start `**term**:` form is REQUIRED so the deterministic gate can count them and so they are cleanly AI-citable. Each definition must occupy its own line, starting in column 1 (not embedded mid-paragraph). Format:
    ```
    **term**: definition sentence.
    ```
-   Place each definition naturally within the section where the term first appears.
+   Concrete example line:
+   ```
+   **vizio occulto**: difetto non riconoscibile al momento dell'acquisto che incide sull'uso del bene.
+   ```
+   Place the definitions block where it reads naturally — e.g. within the section where the terms first appear, or grouped near the top — but always as line-start standalone lines, never inline within a sentence.
 
 3. **Summary bullet list:** include a short summary list (4–6 items) either near the top of the article (after the opening paragraph) or near the end (before the FAQ). Use a `##` heading such as `## In sintesi` / `## Key points` in the appropriate language.
 

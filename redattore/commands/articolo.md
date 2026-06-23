@@ -197,11 +197,11 @@ If the target section is already present and non-empty, **SKIP** that dispatch �
 ### Verify-skip-on-low
 If `risk_tier == low`, do not dispatch `redattore-verify` at all. Package's contract already falls back to `## draft` bodies when `## verify` is absent.
 
-### Gating — runs on the CLEAN artifact, NOT the work file
-After `redattore-package` finishes, it has written `<output_dir>/<run_id>.md` — a clean, human-readable single-language(-per-section) article (with the `## ⚠️ For human review` block first, then `# Title` + body per language). Parse word bounds from config `## Structure` (`minWords`/`maxWords`; default **750 / 1500**), then run the deterministic gate on that CLEAN file:
+### Gating — runs on the CLEAN gate file, NOT the work file or the readable file
+After `redattore-package` finishes, it has written `<output_dir>/<run_id>.gate.md` — a clean, PRIMARY-language-only article (`# Title` H1 + `## ` sections + `## FAQ` with `### ` Q/A + line-start `**term**:` definition lines, and **NO `## ⚠️ For human review` block, NO translations**). This is the file the gate runs on. (The companion `<output_dir>/<run_id>.md` is the human-readable file with the review block — it is NOT what the gate measures.) Parse word bounds from config `## Structure` (`minWords`/`maxWords`; default **750 / 1500**), then run the deterministic gate on that CLEAN gate file:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/scripts/redattore-gate.sh" "<output_dir>/<run_id>.md" geo <minWords> <maxWords>
+bash "${CLAUDE_PLUGIN_ROOT}/scripts/redattore-gate.sh" "<output_dir>/<run_id>.gate.md" geo <minWords> <maxWords>
 ```
 
 Branch on the literal stdout token:
