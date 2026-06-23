@@ -9,7 +9,7 @@ check() { # $1=desc $2=expected_exit $3=json
 }
 check "allow drafts/"        0 '{"tool_name":"Write","tool_input":{"file_path":"drafts/x.md"}}'
 check "allow abs drafts/"    0 '{"tool_name":"Edit","tool_input":{"file_path":"/Users/frank/Developer/cdc-law/drafts/y.md"}}'
-check "allow ~/.claude/redattore" 0 '{"tool_name":"Write","tool_input":{"file_path":"/Users/frank/.claude/redattore/kitchenclub.it/drafts/z.md"}}'
+check "allow ~/.claude/redattore" 0 '{"tool_name":"Write","tool_input":{"file_path":"/Users/frank/.claude/redattore/example.com/drafts/z.md"}}'
 check "block src/"           2 '{"tool_name":"Write","tool_input":{"file_path":"src/data/articles.js"}}'
 check "block repo root file" 2 '{"tool_name":"Write","tool_input":{"file_path":"/Users/frank/Developer/cdc-law/articles.js"}}'
 check "allow .redattore.md"  0 '{"tool_name":"Write","tool_input":{"file_path":"/Users/frank/Developer/cdc-law/.redattore.md"}}'

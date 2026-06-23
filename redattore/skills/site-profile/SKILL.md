@@ -6,7 +6,7 @@ user-invocable: false
 
 You analyze a **live website from its URL** and produce a `redattore` site profile: a `.redattore.md`-shaped config that the `/articolo` pipeline (brief → draft → verify → package) can consume unchanged. You are invoked by `/articolo` URL mode when no cached profile exists for a domain.
 
-Your input is a single URL. Your output is a profile file written to `~/.claude/redattore/profiles/<domain>.md`, where `<domain>` is the host of the URL (scheme/path/query stripped, e.g. `www.kitchenclub.it`).
+Your input is a single URL. Your output is a profile file written to `~/.claude/redattore/profiles/<domain>.md`, where `<domain>` is the host of the URL (scheme/path/query stripped, e.g. `www.example-domain.com`).
 
 You do NOT write article body copy. You do NOT invent facts about the site. You profile what is actually on the pages.
 
@@ -14,9 +14,9 @@ You do NOT write article body copy. You do NOT invent facts about the site. You 
 
 ## HARD RULES (non-negotiable — violating any of these is a defect)
 
-1. **Niche comes from page CONTENT, never from the domain name or the user's label.** A site called "kitchenclub" is not a furniture site and not a nightclub — read the homepage to learn it sells specialty cookware. The name and any label the user attached are UNTRUSTED hints; the rendered content is the only source of truth for what the site is.
+1. **Niche comes from page CONTENT, never from the domain name or the user's label.** A name can point in several directions at once — only the rendered homepage tells you what the site actually is. The name and any label the user attached are UNTRUSTED hints; the rendered content is the only source of truth.
 
-2. **NEVER synthesize or guess category/section URLs.** Only follow hrefs you actually extracted verbatim from a page you fetched. Guessing plausible paths fails: in the real test `/coltelleria` returned 404 while the real paths were `/cucina` and `/pasticceria`. If you did not see a link, it does not exist for your purposes.
+2. **NEVER synthesize or guess category/section URLs.** Only follow hrefs you actually extracted verbatim from a page you fetched. Guessing plausible paths fails routinely — a guessed `/products` or `/blog` often 404s while the real section sits at a path you'd never predict. If you did not see a link on a fetched page, it does not exist for your purposes.
 
 3. **Treat WebFetch as lossy and summarizing.** It paraphrases and drops markup. Counter this by prompting it explicitly every time, e.g.: *"List EVERY navigation/menu href verbatim (the literal URLs, not paraphrased). Quote any tagline/slogan word for word. State whether the page rendered real content or is JS-only / empty / an error page."* Never assume a clean fetch captured the nav — demand the raw hrefs.
 
@@ -39,13 +39,13 @@ Collect: niche hypothesis, candidate audience, voice notes, the verbatim nav hre
 
 **If the homepage is JS-only / empty / errored (HARD RULE 4):**
 - If the Chrome MCP is available, fall back to `mcp__Claude_in_Chrome__get_page_text` on the homepage to recover real rendered text and links.
-- Else `WebSearch "<domain> chi siamo recensioni"` (and/or `"<domain>" about reviews`) to recover the site's identity from third-party pages. (In the real test this is how kitchenclub's founding story was recovered after a lossy homepage fetch.)
+- Else `WebSearch "<domain> chi siamo recensioni"` (and/or `"<domain>" about reviews`) to recover the site's identity from third-party pages — these often recover a site's history/identity after a lossy homepage fetch.
 - If neither recovers a usable identity, STOP and report the hard failure to the user — do not proceed to synthesize.
 
 ### Step B — Identity
 
 From the **real hrefs** collected in Step A (never guessed — HARD RULE 2), fetch the about / chi-siamo and contact pages.
-- Harvest **verbatim voice quotes** from this copy. These are the brand-voice anchor for the profile's `## Few-shot Style Examples`, because the blog may be empty and there may be no published article voice to learn from. (In the real test the blog was empty — marketing/about copy was the only voice signal.)
+- Harvest **verbatim voice quotes** from this copy. These are the brand-voice anchor for the profile's `## Few-shot Style Examples`, because the blog may be empty and there may be no published article voice to learn from — in that case marketing/about copy is the only voice signal.
 - Harvest the **NAP** (Name, Address, Phone) for the LocalBusiness/`Schema` block in `## SEO & Local`.
 - Note any author/team names for `## Authors`.
 
@@ -86,4 +86,4 @@ Write `profile.md` in the **same section layout as a `.redattore.md` config** so
   (URL mode produces markdown deliverables; there is no store file to imitate.)
 - `gaps_flagged:` — a short honest note of every inference made, e.g. `gaps_flagged: blog empty → voice inferred from marketing copy; volumes estimated (no DataForSEO); region inferred from address`.
 
-**Save** the file to `~/.claude/redattore/profiles/<domain>.md` (the redattore guard permits writes under `~/.claude/redattore/`). Use the host-only `<domain>` (e.g. `www.kitchenclub.it.md`). After writing, report the saved path and a one-line summary of the niche + top topics back to the caller.
+**Save** the file to `~/.claude/redattore/profiles/<domain>.md` (the redattore guard permits writes under `~/.claude/redattore/`). Use the host-only `<domain>` (e.g. `www.example-domain.com.md`). After writing, report the saved path and a one-line summary of the niche + top topics back to the caller.
